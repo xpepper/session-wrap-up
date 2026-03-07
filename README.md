@@ -1,4 +1,4 @@
-# session-wrap-up-agent-skill
+# Session Wrap-up Agent Skill
 
 An agent skill for closing out coding sessions with knowledge transfer.
 
