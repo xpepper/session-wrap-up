@@ -1,4 +1,4 @@
-# Session Wrap-Up Agent Skill
+# Session Wrap-Up
 
 An [Agent Skill](https://agentskills.io) for closing out coding sessions with knowledge transfer.
 Compatible with Claude Code, GitHub Copilot, Cursor, Windsurf, and other agents.
@@ -18,7 +18,7 @@ instructions (e.g., `.github/copilot-instructions.md`, `.github/agents/*.md`), `
 
 **Install:**
 ```bash
-npx skills add xpepper/session-wrap-up-agent-skill
+npx skills add xpepper/session-wrap-up
 ```
 
 **Trigger phrases:**

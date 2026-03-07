@@ -1,5 +1,5 @@
 ---
-name: session-wrap-up-agent-skill
+name: session-wrap-up
 description: >
   Run at the end of a coding session, before handoff, or any time the user wants to capture what
   was learned. Review the conversation and recent git changes, identify corrections, decisions, new
