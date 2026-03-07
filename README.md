@@ -1,27 +1,46 @@
-# Session Wrap-up Agent Skill
+# Session Wrap-Up Agent Skill
 
-An agent skill for closing out coding sessions with knowledge transfer.
+An [Agent Skill](https://agentskills.io) for closing out coding sessions with knowledge transfer.
+Compatible with Claude Code, GitHub Copilot, Cursor, Windsurf, and other agents.
 
-## What it does
+## Skills
 
-At the end of a session (or any time), the skill:
+### Session Wrap-Up
 
-1. **Gathers context** from recent git history and uncommitted changes
-2. **Scans the conversation** for moments where the user had to correct or redirect the agent — these are the highest-value lessons
-3. **Identifies agent instruction files** in the project (AGENTS.md, CLAUDE.md, copilot instructions, .cursorrules, etc.) and reads them to understand current content and style
-4. **Asks the user** to confirm the proposed captures and add anything missed, including recurring issues from past sessions
-5. **Updates project docs and agent instructions** with accurate, actionable entries — matching the project's existing style
-6. **Saves personal/workflow lessons** to `docs/agent/memories/lessons-learned.md` if they don't fit in agent instruction files
+Reviews what changed during a session, scans the conversation for correction moments, updates
+project documentation and agent instructions, and persists lessons learned — so future sessions
+start with better context and fewer repeated mistakes.
 
-## When to use it
+Works with any agent instruction convention: `AGENTS.md`, `CLAUDE.md`, copilot custom
+instructions, `.cursorrules`, or whatever your project uses.
 
-Say things like:
+**Install:**
+```bash
+npx skills add xpepper/session-wrap-up-agent-skill
+```
+
+**Trigger phrases:**
 - "let's wrap up"
 - "end of session"
 - "save what we learned"
 - "capture lessons"
 - "update the docs before we close"
 
-## Installation
+**What it does:**
 
-Install via any agent that supports the [Agent Skills](https://agentskills.io) format. The skill is agent-agnostic — it works with whatever documentation convention your project uses.
+1. Gathers context from recent git history and uncommitted changes
+2. Scans the conversation for moments where the user had to correct or redirect the agent — these are the highest-value lessons
+3. Identifies agent instruction files in the project and reads them to understand current content and style
+4. Asks the user to confirm proposed captures and surface any recurring issues from past sessions
+5. Updates project docs and agent instructions with accurate, actionable entries matching the project's existing style
+6. Saves personal/workflow lessons to `docs/agent/memories/lessons-learned.md` if they don't fit in agent instruction files
+
+---
+
+## Requirements
+
+- Git
+
+## License
+
+MIT
