@@ -10,6 +10,11 @@ description: >
   wrap-up", "save what we learned", "update the docs", "capture lessons", "persist lessons",
   "what should we document before we close", or any variation of wanting to close out a session
   with knowledge transfer.
+license: MIT
+compatibility: Requires git. Works with any project regardless of stack or agent instruction convention.
+metadata:
+  author: Pietro Di Bello
+  version: "1.0.0"
 ---
 
 # Session Wrap-Up
