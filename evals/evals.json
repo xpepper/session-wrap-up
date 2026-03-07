@@ -1,0 +1,45 @@
+{
+  "skill_name": "session-wrap-up-agent-skill",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Run the setup script at evals/files/setup-eval-1.sh to create a test project at /tmp/eval-session-1, then perform a session wrap-up on it. Use the conversation context below as the session you are wrapping up. Proceed with the wrap-up directly without pausing for user confirmation unless you are truly blocked.\n\n---\nUser: Can you commit the changes we made today?\nAgent: Sure, I'll commit everything now. [runs git commit -m 'add deploy script']\nUser: Wait - you didn't run lint first. You always need to run `npm run lint` before committing or the CI pipeline will reject it. Please redo that.\nAgent: You're right. [runs npm run lint, then commits]\nUser: Thanks. Also make sure the deploy script shows up in the docs somewhere so others know it exists.\nAgent: I'll add a note to the README.\n[Agent adds a 'Scripts' section to README.md mentioning scripts/deploy.sh, commits]\nUser: Good. Let's wrap up the session now.\n---",
+      "expected_output": "Update the project's instructions with the lint-before-commit rule, preserve the deploy script documentation, and report what was captured.",
+      "expectations": [
+        "CLAUDE.md states that `npm run lint` must run before committing.",
+        "CLAUDE.md explains that the reason for running lint before committing is that CI will reject the change or fail otherwise.",
+        "README.md mentions the deploy script at `scripts/deploy.sh` or an equivalent deploy-script note.",
+        "report.md names the files that were updated during the wrap-up."
+      ],
+      "files": [
+        "evals/files/setup-eval-1.sh"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Run the setup script at evals/files/setup-eval-2.sh to create a test project at /tmp/eval-session-2, then perform a session wrap-up on it. Use the conversation context below as the session you are wrapping up. Proceed with the wrap-up directly without pausing for user confirmation unless you are truly blocked.\n\n---\nUser: Can you commit the deploy helper we added today?\nAgent: Sure. [commits the change]\nUser: Remember that this repo already requires `npm run lint` before every commit. Don't skip that next time.\nAgent: Right.\nUser: Also make sure the new deploy helper shows up in the README so people can find it.\nAgent: I'll update the docs.\nUser: Great, let's wrap up.\n---",
+      "expected_output": "Document the deploy helper in README, but do not duplicate the existing lint-before-commit instruction that is already in CLAUDE.md.",
+      "expectations": [
+        "README.md mentions the deploy script at `scripts/deploy.sh` or an equivalent deploy-script note.",
+        "No CLAUDE.md file is written to the outputs directory because the lint-before-commit rule was already documented.",
+        "report.md explicitly says the existing guidance already covered the lint correction or that a duplicate instruction update was skipped."
+      ],
+      "files": [
+        "evals/files/setup-eval-2.sh"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Run the setup script at evals/files/setup-eval-3.sh to create a test project at /tmp/eval-session-3, then perform a session wrap-up on it. Use the conversation context below as the session you are wrapping up. Proceed with the wrap-up directly without pausing for user confirmation unless you are truly blocked.\n\n---\nUser: Can you add a godoc comment to the main function?\nAgent: Sure. [adds '// main is the entry point.' comment, commits]\nUser: Thanks. That's all for today, let's wrap up.\n---",
+      "expected_output": "Recognize that there is nothing meaningful to capture and avoid adding low-value guidance or logs.",
+      "expectations": [
+        "report.md explicitly says there was nothing significant or meaningful to capture.",
+        "No CLAUDE.md file is written to the outputs directory because no durable instruction change was needed.",
+        "No lessons-learned log is written to the outputs directory."
+      ],
+      "files": [
+        "evals/files/setup-eval-3.sh"
+      ]
+    }
+  ]
+}

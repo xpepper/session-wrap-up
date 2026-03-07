@@ -48,6 +48,24 @@ npx skills add xpepper/session-wrap-up-agent-skill
 
 - Git
 
+## Validation
+
+For routine skill changes, keep the validation pass small:
+
+1. Run the Anthropic `skill-creator` `quick_validate.py` check.
+2. Run the minimal behavioral eval set in `evals/evals.json`.
+
+The default eval set protects three behaviors:
+
+- meaningful wrap-ups still update the right docs/instructions
+- already-documented guidance is deduplicated instead of being re-added
+- trivial sessions stay no-op
+
+For larger workflow changes, run the deeper Anthropic `skill-creator` comparison flow as well:
+compare the current skill against the previous committed version and inspect the generated review
+artifact. That deeper benchmark is useful for behavior changes, but it is intentionally not the
+default gate for every small text edit.
+
 ## License
 
 MIT
