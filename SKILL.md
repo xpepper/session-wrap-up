@@ -24,7 +24,7 @@ Two things matter here:
 1. **Keep project docs accurate** — if APIs, conventions, or tooling changed during the session,
    the project's documentation should reflect that.
 2. **Transfer knowledge to future sessions** — if something was discovered that would prevent
-   mistakes or save time next session, capture it where future Claude instances will read it.
+   mistakes or save time next session, capture it where future agent instances will read it.
 
 ## Step 1: Gather Context
 

@@ -24,4 +24,4 @@ Say things like:
 
 ## Installation
 
-Install via Claude Code's skill system. The skill is agent-agnostic — it works with whatever documentation convention your project uses.
+Install via any agent that supports the [Agent Skills](https://agentskills.io) format. The skill is agent-agnostic — it works with whatever documentation convention your project uses.
