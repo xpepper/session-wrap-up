@@ -1,6 +1,6 @@
 # session-wrap-up-agent-skill
 
-A Claude Code skill for closing out coding sessions with knowledge transfer.
+An agent skill for closing out coding sessions with knowledge transfer.
 
 ## What it does
 
