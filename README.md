@@ -9,7 +9,8 @@ Compatible with Claude Code, GitHub Copilot, Cursor, Windsurf, and other agents.
 
 Reviews what changed during a session, scans the conversation for correction moments, updates
 project documentation and agent instructions, and persists lessons learned — so future sessions
-start with better context and fewer repeated mistakes.
+start with better context and fewer repeated mistakes. It is also a good fit before handoff or
+whenever the user wants to preserve decisions, gotchas, or recurring mistakes from the work.
 
 Works with any agent instruction convention: `AGENTS.md`, `CLAUDE.md`, copilot custom
 instructions, `.cursorrules`, or whatever your project uses.
@@ -22,8 +23,10 @@ npx skills add xpepper/session-wrap-up-agent-skill
 **Trigger phrases:**
 - "let's wrap up"
 - "end of session"
+- "help me hand this off"
 - "save what we learned"
 - "capture lessons"
+- "document the gotchas from today"
 - "update the docs before we close"
 
 **What it does:**

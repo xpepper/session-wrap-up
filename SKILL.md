@@ -1,15 +1,16 @@
 ---
 name: session-wrap-up-agent-skill
 description: >
-  Run at the end of a coding session, or any time the user wants to capture what was learned.
-  Automatically reviews git history and changed files, updates project documentation and agent
-  instructions (AGENTS.md, CLAUDE.md, copilot custom instructions, or whatever convention the
-  project uses), and persists any lessons learned to help future sessions avoid the same mistakes.
+  Run at the end of a coding session, before handoff, or any time the user wants to capture what
+  was learned. Review recent git changes and the conversation itself, identify corrections,
+  decisions, new workflows, and non-obvious gotchas, then update the right project docs and agent
+  instruction files (AGENTS.md, CLAUDE.md, Copilot instructions, Cursor rules, or the project's
+  equivalent) and persist durable lessons for future sessions.
 
-  Use this skill when the user says things like: "let's wrap up", "end of session", "session
-  wrap-up", "save what we learned", "update the docs", "capture lessons", "persist lessons",
-  "what should we document before we close", or any variation of wanting to close out a session
-  with knowledge transfer.
+  Use this skill whenever the user wants to wrap up, hand off work, save what was learned, update
+  docs or agent instructions based on the session, capture lessons, record gotchas, preserve
+  decisions, or document recurring mistakes to avoid next time, even if they do not explicitly say
+  "session wrap-up."
 license: MIT
 compatibility: Requires git. Works with any project regardless of stack or agent instruction convention.
 metadata:
@@ -31,22 +32,51 @@ Two things matter here:
 2. **Transfer knowledge to future sessions** — if something was discovered that would prevent
    mistakes or save time next session, capture it where future agent instances will read it.
 
-## Step 1: Gather Context
+## Operating Stance
 
-Before asking the user anything, build a picture of what happened this session.
+- Start from evidence, not from memory. Use the conversation, git state, and the files themselves.
+- Prioritize durable guidance over narration. Capture rules, gotchas, and decisions that will
+  change future behavior.
+- Do not make the user restate the session. If they already named what matters, treat that as the
+  starting point and fill in gaps yourself.
+- Avoid duplicating the same lesson across multiple files unless duplication is genuinely useful.
+
+## Step 1: Review The Session First
+
+Before asking the user anything, build a picture of what happened this session from the
+conversation itself.
+
+Look for:
+
+- Explicit things the user asked to capture
+- Moments where the user corrected, redirected, or constrained the agent
+- Decisions that changed the right future workflow
+- Repeated confusion that a short instruction could have prevented
+
+These are usually higher value than generic summaries of what changed in git.
+
+## Step 2: Gather Repo Context
+
+Now build a picture of what changed in the repository.
 
 Run these to understand recent changes:
 
 ```bash
 git log --oneline -20          # recent commits — focus on this session's work
-git diff HEAD~5..HEAD --stat   # which files changed across recent commits
-git status                     # any uncommitted changes
+git status --short             # any uncommitted changes
+git diff --stat HEAD~5..HEAD   # which files changed across recent commits
 ```
 
-Also read any context the user already gave in the current message (they may have called out
-specific things to capture).
+If the repo is very new, shallow, or `HEAD~5` is unavailable, fall back to whatever history is
+available instead of failing the wrap-up.
 
-## Step 2: Identify Agent Instruction Files
+Use git to answer:
+
+- Which files changed in ways that affect future contributors or agents?
+- Were new commands, scripts, conventions, or workflows introduced?
+- Is there anything the user did not mention that looks worth documenting?
+
+## Step 3: Identify The Update Targets
 
 Different projects use different conventions. Scan for whichever exist:
 
@@ -60,27 +90,18 @@ Different projects use different conventions. Scan for whichever exist:
 Read the ones that exist so you understand their current content and style before proposing
 additions.
 
-## Step 3: Review the Conversation for Corrections
-
-Before looking at git, scan back through the conversation turns of this session and look
-specifically for moments where the user had to correct or redirect you:
-
-- The user said something was wrong and you had to redo it
-- The user overrode a decision you made (e.g., "no, don't do it that way")
-- The user had to clarify something you misunderstood, repeatedly
-- You made an assumption that turned out to be incorrect
-- A tool call or approach failed and the user pointed you toward the right path
-
-For each such moment, ask: **could an instruction have prevented this mistake?** If yes,
-that's a strong candidate for the agent instructions. These are the highest-value lessons
-because they're grounded in actual failure, not speculation.
-
-Note these down — you'll use them in Step 5.
-
 ## Step 4: Identify What's Worth Capturing
 
 Review both the git changes and your conversation notes with this lens — look for things that
 would meaningfully change how a future session approaches the project:
+
+Prioritize candidates in this order:
+
+1. Explicit user requests about what to preserve
+2. Corrections or redirects that exposed a missing instruction
+3. New workflows, commands, or conventions introduced during the session
+4. Repo changes that affect setup, APIs, or team expectations
+5. Recurring issues the user mentions from earlier sessions
 
 **Worth capturing in agent instructions:**
 - New required steps in a workflow (e.g., "always run linting before committing")
@@ -98,6 +119,7 @@ would meaningfully change how a future session approaches the project:
 - Implementation details that are obvious from reading the code
 - One-off debugging steps specific to a single incident
 - Things already documented accurately
+- Speculation about future problems that did not actually surface
 
 ## Step 5: Ask the User
 
@@ -109,6 +131,9 @@ Present a brief summary combining what you found from git and from the conversat
 
 Keep it conversational. The user may add things you missed, correct your read of what matters,
 or say "looks good, go ahead."
+
+If the user already gave a clear capture list, present your additions as a short supplement
+instead of asking them to re-approve everything from scratch.
 
 Also ask: **"Are there any recurring issues or mistakes from past sessions you'd like to
 capture while we're here?"** — this is the opportunity to document known patterns that never
@@ -132,6 +157,21 @@ Write for a future agent instance that has no memory of this session. Make entri
 Update READMEs or other docs only if something genuinely changed that users/developers need
 to know. Don't add documentation for things that were already documented correctly.
 
+Use project docs for facts a human contributor needs even without knowing this session happened:
+- Setup steps
+- Public APIs or interfaces
+- Supported workflows
+- Tooling expectations
+
+### Deciding between docs and instructions
+Use this rule of thumb:
+
+- If the lesson changes how an agent should behave in future sessions, it belongs in agent
+  instructions.
+- If the lesson changes what a human needs to know about the project itself, it belongs in docs.
+- If it is project-specific context or a durable nuance that does not cleanly fit either, put it
+  in the lessons log.
+
 ### Personal / cross-session lessons
 If a lesson is specific to this project but not a fit for the agent instruction files (e.g.,
 a nuance about how the team works, a personal workflow note), save it to:
@@ -152,6 +192,9 @@ dated log format:
 
 Append to the file; don't overwrite previous entries.
 
+When adding multiple lessons from one session, prefer a short, high-signal list over a narrative
+retelling.
+
 ## Step 7: Report What You Did
 
 Give the user a short summary of what was updated:
@@ -169,6 +212,12 @@ developer miss this without being told?" If not, skip it.
 
 **Match the project's voice.** If the existing instructions are terse and technical, be terse
 and technical. If they're friendly and explanatory, match that.
+
+**Prefer edits over rewrites.** Add to the right existing section when possible instead of
+restructuring the whole file.
+
+**Capture the lesson, not the drama.** Convert frustration, backtracking, or correction moments
+into calm, actionable guidance for the next session.
 
 **Don't pad.** If there's nothing meaningful to capture from the session, say so. "Nothing
 significant to update — the session didn't surface new patterns or gotchas." is a perfectly
