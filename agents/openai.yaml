@@ -1,0 +1,4 @@
+interface:
+  display_name: "Session Wrap-Up"
+  short_description: "Capture durable lessons before handoff"
+  default_prompt: "Use $session-wrap-up-agent-skill to review this session, update the right docs or agent instructions, and preserve lessons and next steps."

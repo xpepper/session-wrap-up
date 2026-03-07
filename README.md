@@ -8,12 +8,13 @@ Compatible with Claude Code, GitHub Copilot, Cursor, Windsurf, and other agents.
 ### Session Wrap-Up
 
 Reviews what changed during a session, scans the conversation for correction moments, updates
-project documentation and agent instructions, and persists lessons learned — so future sessions
-start with better context and fewer repeated mistakes. It is also a good fit before handoff or
-whenever the user wants to preserve decisions, gotchas, or recurring mistakes from the work.
+project documentation and agent instructions, persists lessons learned, and surfaces useful
+follow-up tasks or automation ideas — so future sessions start with better context and fewer
+repeated mistakes. It is also a good fit before handoff or whenever the user wants to preserve
+decisions, gotchas, recurring mistakes, or next-step context from the work.
 
 Works with any agent instruction convention: `AGENTS.md`, `CLAUDE.md`, copilot custom
-instructions, `.cursorrules`, or whatever your project uses.
+instructions (e.g., `.github/copilot-instructions.md`, `.github/agents/*.md`), `.cursorrules`, or whatever your project uses.
 
 **Install:**
 ```bash
@@ -34,9 +35,12 @@ npx skills add xpepper/session-wrap-up-agent-skill
 1. Gathers context from recent git history and uncommitted changes
 2. Scans the conversation for moments where the user had to correct or redirect the agent — these are the highest-value lessons
 3. Identifies agent instruction files in the project and reads them to understand current content and style
-4. Asks the user to confirm proposed captures and surface any recurring issues from past sessions
-5. Updates project docs and agent instructions with accurate, actionable entries matching the project's existing style
-6. Saves personal/workflow lessons to `docs/agent/memories/lessons-learned.md` if they don't fit in agent instruction files
+4. Scales the wrap-up depth to the size of the session instead of forcing a heavy process every time
+5. Optionally fans out larger wrap-ups into separate doc, lesson, follow-up, and automation analysis tracks
+6. Validates proposed captures against existing docs before adding new instructions
+7. Asks the user to confirm proposed captures and surface any recurring issues from past sessions
+8. Updates project docs and agent instructions with accurate, actionable entries matching the project's existing style
+9. Saves personal/workflow lessons to `docs/agent/memories/lessons-learned.md` if they don't fit in agent instruction files
 
 ---
 
