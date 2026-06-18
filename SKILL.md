@@ -1,16 +1,10 @@
 ---
 name: session-wrap-up
 description: >
-  Run at the end of a coding session, before handoff, or any time the user wants to capture what
-  was learned. Review the conversation and recent git changes, identify corrections, decisions, new
-  workflows, follow-up tasks, automation opportunities, and non-obvious gotchas, then update the
-  right project docs and agent instruction files (AGENTS.md, CLAUDE.md, Copilot instructions,
-  Cursor rules, or the project's equivalent) and persist durable lessons for future sessions.
-
-  Use this skill whenever the user wants to wrap up, hand off work, save what was learned, update
-  docs or agent instructions based on the session, capture lessons, record gotchas, preserve
-  decisions, note next steps, ask what should be committed, or document recurring mistakes to avoid
-  next time, even if they do not explicitly say "session wrap-up."
+  Closes out a coding session: reviews git changes, updates agent instructions and project docs,
+  captures gotchas, decisions, and follow-up tasks. Trigger phrases: wrap up, hand off, save what
+  was learned, update AGENTS.md/CLAUDE.md, capture lessons, record mistakes, note next steps,
+  what should we commit.
 ---
 
 # Session Wrap-Up
