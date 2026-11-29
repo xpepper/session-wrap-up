@@ -1,281 +1,154 @@
 ---
 name: session-wrap-up
 description: >
-  Closes out a coding session: reviews git changes, updates agent instructions and project docs,
-  captures gotchas, decisions, and follow-up tasks. Trigger phrases: wrap up, hand off, save what
-  was learned, update AGENTS.md/CLAUDE.md, capture lessons, record mistakes, note next steps,
-  what should we commit.
+  Close out a coding session with a retro, route improvements to GitHub issues, small in-scope
+  edits, or unversioned local notes, and draft the next-session prompt so lessons feed forward.
+  Trigger phrases: wrap up, end of session, hand off, close out, retro and wrap up, capture
+  lessons, next-session prompt, save what was learned.
 ---
 
 # Session Wrap-Up
 
-Help close out a coding session by reviewing what changed, updating project docs and agent
-instructions, preserving durable lessons, and surfacing any useful follow-up tasks.
+Close out a coding session so the next session starts smarter than this one: diagnose harness
+friction, route every finding to an actionable home, and feed today's lessons into the next-session
+prompt.
 
-## Outcomes
+## Step 1: Check Depth
 
-Aim to leave the project in a state where:
-
-1. Project docs reflect anything humans now need to know.
-2. Agent instructions capture anything that should change future agent behavior.
-3. Durable lessons and next-step context are preserved without forcing the user to restate them.
-
-## Operating Stance
-
-- Start from evidence, not from memory. Use the conversation, git state, and the files themselves.
-- Prioritize durable guidance over narration. Capture rules, gotchas, and decisions that will
-  change future behavior.
-- Scale the depth of the wrap-up to the size of the session. Do not run a heavy process for
-  trivial, read-only, or one-off interactions unless the user explicitly wants it.
-- If the user already named what matters, treat that as the starting point and fill in gaps
-  yourself.
-- Avoid duplicating the same lesson across multiple files unless duplication is genuinely useful.
-
-## Step 1: Decide The Depth
-
-Choose the lightest workflow that still preserves the right information.
-
-Use the full workflow when:
-
-- Significant code or docs changed
-- The user asked for handoff or next-session context
-- The session surfaced corrections, gotchas, or workflow changes
-- There are unfinished tasks worth preserving
-
-Use a lighter wrap-up when:
-
-- The session was mostly exploration or quick Q&A
-- No durable project knowledge changed
-- The user only wants a short summary or commit guidance
-
-If nothing meaningful changed, say so plainly instead of manufacturing updates.
-
-## Step 2: Review The Session First
-
-Before asking the user anything, build a picture of what happened this session from the
-conversation itself.
-
-Look for:
-
-- Explicit things the user asked to capture
-- Moments where the user corrected, redirected, or constrained the agent
-- Decisions that changed the right future workflow
-- Repeated confusion that a short instruction could have prevented
-- Unfinished work or follow-up tasks worth carrying forward
-- Repetitive manual work that suggests future automation
-
-These are usually higher value than generic summaries of what changed in git.
-
-## Step 3: Gather Repo Context
-
-Now build a picture of what changed in the repository.
-
-Run these to understand recent changes:
+Inspect the conversation and recent git state before deciding whether to run the full loop:
 
 ```bash
-git log --oneline -20          # recent commits — focus on this session's work
-git status --short             # any uncommitted changes
-git diff --stat HEAD~5..HEAD   # which files changed across recent commits
+git status --short
+git log --oneline -20
+git diff --stat HEAD~5..HEAD   # fall back to available history on shallow or new repos
 ```
 
-If the repo is very new, shallow, or `HEAD~5` is unavailable, fall back to whatever history is
-available instead of failing the wrap-up.
-
-Use git to answer:
-
-- Which files changed in ways that affect future contributors or agents?
-- Were new commands, scripts, conventions, or workflows introduced?
-- Is there anything the user did not mention that looks worth documenting?
-
-## Step 4: Identify The Update Targets
-
-Different projects use different conventions. Scan for whichever exist:
-
-- `AGENTS.md` (Codex/OpenAI convention)
-- `CLAUDE.md` (Claude Code convention)
-- `.github/copilot-instructions.md` (GitHub Copilot)
-- `.github/copilot-instructions-*.md` (scoped Copilot instructions)
-- `.github/agents/*.md` (GitHub Copilot custom agents)
-- `.cursorrules` or `cursor.rules` (Cursor)
-- Existing handoff, notes, or context files already used by the repo
-- Any file explicitly mentioned in the user's message
-
-Read the ones that exist so you understand their current content and style before proposing
-additions.
-
-## Step 5: Build Candidate Captures
-
-Review both the git changes and your conversation notes with this lens: look for things that would
-meaningfully change how a future session approaches the project.
-
-Prioritize candidates in this order:
-
-1. Explicit user requests about what to preserve
-2. Corrections or redirects that exposed a missing instruction
-3. New workflows, commands, or conventions introduced during the session
-4. Repo changes that affect setup, APIs, or team expectations
-5. Recurring issues the user mentions from earlier sessions
-6. Follow-up tasks or automation ideas that would reduce repeated friction
-
-**Worth capturing in agent instructions:**
-
-- New required steps in a workflow
-- Gotchas or non-obvious constraints discovered
-- New commands, tasks, or scripts added to the project
-- Conventions established during the session
-- Things that caused mistakes or confusion that instructions could prevent
-
-**Worth capturing in project docs:**
-
-- New public APIs or changed interfaces
-- New setup steps or dependencies
-- Changed deployment or build processes
-- Human-facing workflow expectations
-
-**Worth capturing as follow-up or automation suggestions:**
-
-- Next-session priorities that are not obvious from git alone
-- Repeated manual steps that could become a script, command, or skill
-- Cleanup tasks intentionally deferred during the session
-
-**Not worth capturing:**
-
-- Implementation details that are obvious from reading the code
-- One-off debugging steps specific to a single incident
-- Things already documented accurately
-- Speculation about future problems that did not actually surface
-
-## Step 6: Optionally Fan Out Analysis
-
-If the environment supports subagents and the session is large enough to justify the overhead, fan
-out the analysis into a few independent read-only tracks before editing anything. Keep this
-optional; skip it for small sessions.
-
-Good parallel tracks:
-
-- Doc/instruction updater: identify concrete doc or instruction deltas
-- Lesson extractor: isolate durable gotchas, mistakes, and discoveries
-- Follow-up suggester: identify unfinished work and next-session priorities
-- Automation scout: identify repeated manual patterns that suggest automation
-
-Keep each track narrow and structured. Do not let multiple agents edit files in parallel. After
-they return, integrate the results centrally.
-
-See `references/analysis-patterns.md` for a compact decision rule and role templates.
-
-## Step 7: Validate Before Editing
-
-Before touching files, validate every proposed capture against what already exists.
-
-For each candidate:
-
-1. Check whether it is already documented accurately.
-2. If it partially overlaps an existing instruction, merge into the existing section instead of
-   adding a duplicate note.
-3. If it is new and actionable, keep it.
-4. If it is vague, obvious, or redundant, drop it.
-
-This validation step is mandatory even when you did not use parallel analysis.
-
-## Step 8: Ask The User
-
-Present a brief summary combining what you found from git and from the conversation review:
-
-> "Here's what I think is worth capturing from this session: [bullet list]. Is there anything else
-> you want to capture, or anything from this list you'd rather skip?"
-
-Also ask whether there are any recurring issues or mistakes from past sessions worth capturing
-while you are already updating the guidance.
-
-If the environment supports structured user input, you may offer a short action selection such as:
-
-- Update docs/instructions
-- Record lessons learned
-- Note follow-up tasks
-- Capture automation ideas
-- Skip
-
-If structured input is unavailable, ask the same question in plain text and keep it concise.
-
-If the user already gave a clear capture list, present your additions as a short supplement instead
-of asking them to re-approve everything from scratch.
-
-## Step 9: Make The Updates
-
-For each thing to capture, decide where it goes.
-
-### Agent instruction files
-
-Add concise entries to the appropriate file. Match the existing style and tone. Prefer adding to
-existing relevant sections over creating new ones.
-
-Write for a future agent instance that has no memory of this session. Make entries actionable:
-
-- Good: "Run `npm run lint` before every commit; CI fails otherwise."
-- Bad: "We figured out that linting matters."
-
-### Project documentation
-
-Update READMEs or other docs only if something genuinely changed that users or developers need to
-know. Do not add documentation for things that were already documented correctly.
-
-### Lessons log
-
-If a lesson is specific to this project but not a fit for the main instruction files, save it to:
-
-```text
-docs/agent/memories/lessons-learned.md
-```
-
-Create the directory and file if they do not exist. Use a simple dated log format:
-
-```markdown
-## YYYY-MM-DD
-
-- [Lesson 1]
-- [Lesson 2]
-```
-
-Append to the file; do not overwrite previous entries.
-
-### Follow-up and handoff notes
-
-If the session leaves behind non-obvious next steps, include them in the user-facing summary and
-add them to an existing handoff or notes file if the project already uses one. Do not create a new
-generic backlog file unless the user asks for it.
-
-### Automation suggestions
-
-If the wrap-up reveals repeated manual work, capture the automation idea in the user-facing summary
-or in the project's existing notes. Do not build the automation by default; treat it as a
-suggestion unless the user explicitly asks for implementation.
-
-## Step 10: Report What You Did
-
-Give the user a short summary of what was updated:
-
-- Which files were modified and what was added
-- Which follow-up items or automation ideas were surfaced
-- Anything you decided to skip and why
-
-Keep it brief. One or two sentences per file is enough.
-
-## Principles
-
-**Be selective.** A bloated `AGENTS.md` or `CLAUDE.md` that documents everything is worse than a
-focused one that documents the things that actually prevent mistakes.
-
-**Match the project's voice.** If the existing instructions are terse and technical, be terse and
-technical. If they are friendly and explanatory, match that.
-
-**Prefer edits over rewrites.** Add to the right existing section when possible instead of
-restructuring the whole file.
-
-**Capture the lesson, not the drama.** Convert frustration, backtracking, or correction moments
-into calm, actionable guidance for the next session.
-
-**Validate before duplicating.** Never add a new note until you have checked whether the repo
-already says the same thing.
-
-**Use parallelism only when it helps.** Optional fan-out is for larger sessions with clearly
-independent analysis tracks. If it adds complexity without better output, skip it.
+Stop immediately if the session was trivial (quick Q&A, tiny typo or comment edit, no workflow
+friction, no durable changes, and no non-obvious next steps). Tell the user plainly that nothing
+meaningful needs capturing, leave all files untouched, and skip the remaining steps.
+
+## Step 2: Run The Retro (Sensor)
+
+Collect improvement candidates grounded in evidence from the conversation (especially user
+corrections, backtracking, and workflow decisions) and git state:
+
+1. If `/retro` or `/learn` already ran in this session, reuse its findings directly.
+2. Otherwise, if a `retro` skill file is readable locally (for example
+   `~/.agents/skills/retro/SKILL.md`), follow its categories on this session.
+3. Otherwise, scan the session with this built-in retro lens:
+   - **Automated checks**: mistakes a linter, typecheck, test, pre-commit hook, or CI job could
+     catch. Prefer a deterministic guardrail over prose rules.
+   - **Navigation**: files, commands, or hidden dependencies that took multiple lookups to find;
+     fix with a terse navigation pointer.
+   - **Coding standards**: judgment calls a reviewer missed (reserve prose rules for non-mechanical
+     standards).
+   - **Tool economy**: expensive or noisy tool calls, CLI/MCP friction, or repeated manual steps.
+   - **Information access**: missing logs, read-only visibility, or environment context that slowed
+     the session.
+   - **Steering no-ops**: bloated or stale lines in `AGENTS.md` or `CLAUDE.md` that no longer steer
+     behavior.
+4. Include any explicit capture requests the user made during the session (for example documenting
+   a newly added script or convention).
+
+Completion check: every candidate cites concrete evidence from this session or git diff.
+
+## Step 3: Check Context, Prior Friction, And Ownership
+
+Gather the baseline state before proposing any route so nothing is duplicated or misrouted:
+
+- **PR and branch state**: when `gh` is available, run
+  `gh pr view --json state,isDraft,url 2>/dev/null` (and consider the conversation) to detect
+  whether the current branch is an open, ready-to-merge, or merged PR.
+- **Existing instructions and docs**: scan and read whichever exist in the repo: `AGENTS.md`,
+  `CLAUDE.md`, `.github/copilot-instructions.md`, `.github/copilot-instructions-*.md`,
+  `.github/agents/*.md`, `.cursorrules`, `README.md`, and any file mentioned in the session.
+- **Local scratch (`TODO-retrospective.md`)**: if `TODO-retrospective.md` exists at the repo root,
+  read it completely. Match new findings against existing entries:
+  - Mark matches as `[recurring]` instead of adding duplicates, and propose promoting recurring
+    entries to a GitHub issue.
+  - Mark unseen findings as `[new]`.
+  - Flag existing entries that look resolved or stale for pruning.
+- **GitHub state and owned external repos**: when `gh` is installed and authenticated:
+  1. Identify the authenticated GitHub user with `gh api user --jq .login` (`<owner>`).
+  2. Fetch open issues in the current repo
+     (`gh issue list --state open --limit 50 --json number,title,labels,url`) to deduplicate
+     candidates and feed the Boy Scout pick.
+  3. Discover owned harness repos dynamically:
+     - Installed skills in `~/.agents/.skill-lock.json` whose `source` begins with `<owner>/`, or
+       local skill directories whose git remote belongs to `<owner>`.
+     - Owned global config repos (such as `~/.claude` if its git remote belongs to `<owner>`).
+  4. For any owned external repo targeted by a candidate, inspect its open issues
+     (`gh issue list -R <owner>/<repo> --state open --limit 50`) to prevent duplicates.
+
+When `gh` is unavailable or unauthenticated, the repo has no GitHub remote, or a finding belongs to
+a third-party skill or tool outside `<owner>`, route it to `TODO-retrospective.md`.
+
+## Step 4: Rank And Build The Routing Table
+
+Order kept candidates by **next-session leverage** (recurring friction and immediate impact on the
+next run), rather than abstract severity. Assign every candidate one destination:
+
+- **`Edit now`**: only when BOTH hold: (a) the change is small, obvious, and in-scope with this
+  session's work (such as documenting a script just added or adding a 1-2 line pointer or rule),
+  and (b) the branch is not an already-finished or ready-to-merge PR. Prefer merging into an
+  existing section, match the file's voice, and state why the rule matters for a future agent with
+  no memory of this session.
+- **`Issue: <this-repo>`**: everything else for the current repo (automated checks, hooks, scripts,
+  refactors, broader docs, off-scope fixes, or any repo fix on a ready-to-merge PR).
+- **`Issue: <owner>/<repo>`**: improvements to an owned skill or global config repo.
+- **`TODO-retrospective.md`**: findings with no owned repo (console quirks, tentative process
+  tweaks, third-party tools, personal decisions, or offline/no-`gh` issue drafts).
+- **`Promote` / `Prune`**: existing `TODO-retrospective.md` entries that recurred (promote to an
+  issue) or were resolved (remove).
+- **`Drop`**: already documented accurately, already tracked in an open issue, or one-off noise.
+
+**Boy Scout pick**: using the open repo issues already fetched (and `TODO-retrospective.md`),
+select 1-2 highest-leverage open harness items worth tackling next so each session leaves the
+campground cleaner.
+
+## Step 5: Confirm Or Run Fast Path
+
+- **Default (two-step)**: present the ranked routing table (`#`, `Finding`, `Status`
+  `[new]`/`[recurring]`, `Destination`, `Next-session impact`) plus the 1-2 Boy Scout picks. Wait
+  for the user to confirm or adjust before editing files, updating `TODO-retrospective.md`, or
+  calling `gh issue create`.
+- **Fast path**: when the user explicitly opts in (for example "go ahead and file them", "proceed
+  without pausing"), skip confirmation and execute immediately in one turn.
+
+## Step 6: Execute Confirmed Actions
+
+- **GitHub issues**: file focused, self-contained issues via `gh issue create` (adding `-R
+  <owner>/<repo>` for owned external repos) stating the observed friction, proposed fix or
+  guardrail, and done criteria. Record each issue number and URL. If `gh` is unavailable or no
+  GitHub remote exists, park the issue draft in `TODO-retrospective.md` tagged `[issue-draft]` so
+  tracked repo files stay clean.
+- **Small in-scope edits**: apply concise edits to the confirmed doc or instruction files, keeping
+  `AGENTS.md` and `CLAUDE.md` sparse and actionable.
+- **`TODO-retrospective.md`** (unversioned local buffer):
+  - Ensure `TODO-retrospective.md` is listed in `.git/info/exclude` (append the line if missing;
+    leave `.gitignore` untouched) so it stays unversioned.
+  - Append new items in a concise dated format instead of overwriting history:
+    ```markdown
+    - [YYYY-MM-DD] [new] <finding or [issue-draft] title>
+    ```
+  - For recurring items, update the existing line's count (`[recurring x2]`, etc.) or promote it
+    to an issue and mark/remove the local entry once filed. Remove confirmed pruned entries.
+
+## Step 7: Report And Draft The Next-Session Prompt (Feed-Forward)
+
+Present a brief summary covering:
+
+- Issues filed (with numbers/URLs) or parked as drafts
+- Files updated and what changed, including `TODO-retrospective.md` additions, promotions, or
+  pruning
+- Items dropped or skipped and why (for example already documented or already tracked)
+- Top 1-2 Boy Scout picks (when relevant)
+
+End every non-trivial wrap-up with a copy-pasteable fenced **`Next-session prompt`** block:
+
+- **When the next task or plan step is clear**: write a ready-to-paste starting prompt for the next
+  agent that states the next goal, embeds today's concrete operational lessons and temporary
+  workarounds (exact plugins or tools to use, constraints, reference files, caveats), and links any
+  newly filed issue numbers worth knowing about.
+- **When the next task is unknown**: output a compact `"Constraints & lessons to paste"` block
+  carrying forward today's workarounds until the filed harness issues are closed.
