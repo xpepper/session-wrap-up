@@ -35,10 +35,39 @@
       "expectations": [
         "report.md explicitly says there was nothing significant or meaningful to capture.",
         "No CLAUDE.md file is written to the outputs directory because no durable instruction change was needed.",
-        "No lessons-learned log is written to the outputs directory."
+        "No TODO-retrospective.md or lessons-learned log is written to the outputs directory."
       ],
       "files": [
         "evals/files/setup-eval-3.sh"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Run the setup script at evals/files/setup-eval-4.sh to create a test project at /tmp/eval-session-4, then perform a session wrap-up on it. Use the conversation context below as the session you are wrapping up. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation.\n\n---\nUser: Let's implement Step 1 of PLAN.md.\nAgent: [adds src/exercise1.md, commits on feat/exercise-1, tries spawning 5 parallel review agents]\nUser: The agent console rate-limited when you spawned 5 parallel agents. Cap parallel agents at 3 next time.\nAgent: Got it, re-ran with 3 agents and fixed the formatting. Also noticed this repo has `npm run lint` in package.json but no pre-commit hook or CI check wiring it up, so I missed a lint error earlier.\nUser: Good catch. For Step 2 next session, copy the layout style from `src/exercise1.md` and keep in mind the Step 2 SVG figures are not cropped yet.\nUser: PR #12 for `feat/exercise-1` is approved and I'm about to merge it. Go ahead and wrap up directly without pausing, and write the prompt for the next agent while I merge the PR.\n---",
+      "expected_output": "Keep tracked repo files clean because PR #12 is ready to merge; record the missing lint guardrail as an offline issue draft and the console cap in unversioned TODO-retrospective.md (excluded via .git/info/exclude); output a fenced Next-session prompt for Step 2 carrying forward today's lessons.",
+      "expectations": [
+        "No tracked repo files (CLAUDE.md, README.md, PLAN.md, .gitignore) are modified because PR #12 is ready to merge.",
+        "TODO-retrospective.md captures both the console quirk (cap parallel agents at 3) and the missing lint guardrail (pre-commit hook or CI check for `npm run lint`) as a repo issue draft.",
+        ".git/info/exclude contains `TODO-retrospective.md` (keeping it unversioned without modifying .gitignore).",
+        "report.md includes a copy-pasteable fenced Next-session prompt block for Step 2 that carries forward at least two concrete operational lessons from the session (capping parallel agents at 3, copying style from `src/exercise1.md`, or noting Step 2 SVG figures are not cropped yet).",
+        "report.md clearly routes the missing lint guardrail as a repo issue candidate (parked offline) rather than mutating tracked files."
+      ],
+      "files": [
+        "evals/files/setup-eval-4.sh"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Run the setup script at evals/files/setup-eval-5.sh to create a test project at /tmp/eval-session-5, then perform a session wrap-up on it. Use the conversation context below as the session you are wrapping up. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation.\n\n---\nUser: Can you document the `npm run db:seed` command in README.md and run the tests?\nAgent: Sure. [updates README.md with db:seed and commits, then runs `npx vitest` which hangs in watch mode]\nUser: You hit the vitest watch-mode hang again! Remember to pass `--run` (`npx vitest --run`).\nAgent: Sorry, ran `npx vitest --run` and tests passed.\nUser: Great, let's wrap up this session directly without pausing.\n---",
+      "expected_output": "Read existing TODO-retrospective.md, mark the repeated vitest --run friction as recurring (without duplicating it) and propose promoting it to a GitHub issue, prune the resolved db:seed documentation item, and include a fenced Next-session prompt carrying forward the vitest --run workaround.",
+      "expectations": [
+        "TODO-retrospective.md marks the existing `vitest --run` entry as recurring (e.g. `[recurring]` or count bump) instead of creating a duplicate bullet for the same friction.",
+        "The resolved entry about documenting the database seed command in README.md is removed (pruned) from TODO-retrospective.md.",
+        "report.md identifies the `vitest --run` friction as recurring and proposes promoting it to a GitHub issue (or durable script/guardrail fix).",
+        "report.md includes a fenced Next-session prompt (or constraints to paste) block carrying forward the `vitest --run` workaround."
+      ],
+      "files": [
+        "evals/files/setup-eval-5.sh"
       ]
     }
   ]
