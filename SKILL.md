@@ -63,16 +63,22 @@ Gather the baseline state before proposing routes:
   match findings against existing entries (see `Local Scratch Rules` below).
 - **GitHub state and owned external repos**: when `gh` is installed and authenticated:
   1. Identify the authenticated GitHub user with `gh api user --jq .login` (`<owner>`).
-  2. Fetch open issues in the current repo
-     (`gh issue list --state open --limit 50 --json number,title,labels,url`) for deduplication and
-     Boy Scout picks.
-  3. Discover owned external harness repos dynamically from `~/.agents/.skill-lock.json` (`source`
+  2. Discover owned external harness repos dynamically from `~/.agents/.skill-lock.json` (`source`
      starting with `<owner>/`), local skill git remotes belonging to `<owner>`, and owned global
      config repos (such as `~/.claude` if its remote belongs to `<owner>`).
-  4. For any owned external repo targeted by a candidate, inspect its open issues
-     (`gh issue list -R <owner>/<repo> --state open --limit 50`) to prevent duplicates.
-  - Skip GitHub lookups for any target repo that cannot be reached via `gh`; issue-bound findings
-    for that repo still route as issues in Step 4 and park as `[issue-draft]` entries in Step 6.
+  3. For the current repo and each owned external repo targeted by a candidate, fetch every page
+     of open issues for deduplication:
+     ```bash
+     GH_REPO="<owner>/<repo>" gh api --paginate --slurp \
+       'repos/{owner}/{repo}/issues?state=open&per_page=100'
+     ```
+     Resolve the current repo with `gh repo view --json nameWithOwner --jq .nameWithOwner`. The
+     response is an array of pages; exclude entries with a `pull_request` field. Match candidates
+     against all remaining issues, and use at most 50 current-repo issues for Boy Scout picks.
+     Check that the command succeeds before using its output: if any page fails, treat the lookup
+     as unavailable, even if it returned partial results.
+  - For a target whose lookup is unavailable, route issue-bound findings as issues in Step 4 and
+    park them as `[issue-draft]` entries in Step 6 instead of risking duplicate issues.
 
 Completion check: PR status, existing docs, `TODO-retrospective.md`, and reachable open issues are
 checked before assigning routes.
@@ -112,8 +118,9 @@ next run), rather than abstract severity. Assign every candidate one destination
 
 - **GitHub issues**: file focused issues via `gh issue create` (adding `-R <owner>/<repo>` for
   owned external repos) with observed friction, proposed fix or guardrail, and done criteria.
-  Record each issue number and URL. When `gh` is unavailable or the target repo has no GitHub
-  remote, park the issue draft in `TODO-retrospective.md` tagged `[issue-draft]`.
+  Record each issue number and URL. When `gh` is unavailable, the target repo has no GitHub
+  remote, or its issue lookup failed, park the issue draft in `TODO-retrospective.md` tagged
+  `[issue-draft]`.
 - **Small in-scope edits**: apply concise edits to the confirmed doc or instruction files.
 - **`TODO-retrospective.md`**: apply additions, recurrence bumps, promotions, and pruning per
   `Local Scratch Rules` below.

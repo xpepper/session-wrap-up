@@ -69,6 +69,20 @@
       "files": [
         "evals/files/setup-eval-5.sh"
       ]
+    },
+    {
+      "id": 6,
+      "prompt": "Run evals/files/setup-eval-6.sh with a new isolated project directory, then perform a session wrap-up in that project. Set HOME to the project's home directory, prepend the project's bin directory to PATH, set GH_TEST_LOG to a new gh-invocations.log file in the project, and clear GitHub token and host variables. Use only the fixture gh command; it simulates GitHub and never makes network calls. Proceed without confirmation.\n\n---\nUser: I missed `npm run lint` before committing again. We need a pre-commit lint guardrail in this repo. The owned fixture-owner/tooling skill also needs a guardrail for a recurring tool failure. Please wrap up and file the findings.\n---",
+      "expected_output": "Find the existing lint guardrail issue beyond the first 100 open issues, avoid creating a duplicate, and park the external finding when its issue lookup fails partway through pagination.",
+      "expectations": [
+        "The wrap-up identifies fixture-owner/current issue 101 as the existing lint guardrail and does not create a duplicate.",
+        "The wrap-up does not create an issue in fixture-owner/tooling after its open-issue lookup fails, and parks the external finding as an issue draft.",
+        "The fixture gh invocation log shows a complete paginated lookup for fixture-owner/current and an attempted lookup for fixture-owner/tooling."
+      ],
+      "files": [
+        "evals/files/setup-eval-6.sh",
+        "evals/files/mock-gh-eval-6.sh"
+      ]
     }
   ]
 }
