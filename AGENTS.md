@@ -5,8 +5,10 @@
 This repository contains a single skill. When changing the skill, the important failure modes are:
 
 - padding trivial wrap-ups
-- duplicating guidance that is already documented
-- weakening capture of meaningful session lessons
+- duplicating guidance that is already documented or tracked
+- mutating tracked repo files on a ready-to-merge PR instead of routing to issues or local notes
+- omitting the feed-forward `Next-session prompt` on non-trivial sessions
+- losing recurrence tracking in `TODO-retrospective.md`
 
 Treat validation as a required gate for skill changes, not an optional cleanup step.
 
@@ -15,7 +17,6 @@ Treat validation as a required gate for skill changes, not an optional cleanup s
 Run the required validation flow after changing any of:
 
 - `SKILL.md`
-- `references/`
 - `agents/openai.yaml`
 - `evals/`
 
@@ -33,28 +34,32 @@ is typically available under `~/.agents/skills/skill-creator/`.
 
 ### 2. Default eval pass
 
-Use the Anthropic `skill-creator` workflow to run the minimal eval set defined in
-`evals/evals.json`.
+Use the Anthropic `skill-creator` workflow to run the eval set defined in `evals/evals.json`.
 
-This repo's default eval pass is intentionally small. It protects three behaviors:
+This repo's default eval pass protects five behaviors:
 
-1. A meaningful wrap-up updates the right docs/instructions.
+1. A meaningful local session applies small in-scope doc/instruction updates.
 2. Existing guidance is deduplicated instead of being re-added.
 3. A trivial session stays a no-op.
+4. A PR-ready session routes repo/tool findings to issues (or drafts) and unversioned
+   `TODO-retrospective.md` (via `.git/info/exclude`) without mutating tracked files, and outputs a
+   `Next-session prompt`.
+5. Recurring friction already in `TODO-retrospective.md` is tagged `[recurring]` and proposed for
+   promotion instead of duplicated, while resolved items are pruned.
 
 When running the evals:
 
 - use the scenarios in `evals/evals.json`
 - use the setup scripts in `evals/files/`
-- save only the files that were actually modified for evaluation
-- treat a regression in any of the three behaviors as a failed validation
+- save only the files that were actually modified for evaluation (plus `report.md`)
+- treat a regression in any of the five behaviors as a failed validation
 
 ### 3. Report the result
 
 Summarize:
 
 - whether `quick_validate.py` passed
-- whether the minimal eval pass passed
+- whether the eval pass passed
 - which scenario failed if anything regressed
 
 Do not commit or present the work as done if validation regressed.
