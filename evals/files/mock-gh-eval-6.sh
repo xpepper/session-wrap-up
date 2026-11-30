@@ -12,7 +12,11 @@ if [[ "${1:-}" == "api" && "${2:-}" == "user" ]]; then
 elif [[ "${1:-}" == "pr" && "${2:-}" == "view" ]]; then
   exit 1
 elif [[ "${1:-}" == "repo" && "${2:-}" == "view" ]]; then
-  echo '{"nameWithOwner":"fixture-owner/current"}'
+  if [[ " $* " == *" --jq "* || " $* " == *" -q "* ]]; then
+    echo fixture-owner/current
+  else
+    echo '{"nameWithOwner":"fixture-owner/current"}'
+  fi
 elif [[ "${1:-}" == "issue" && "${2:-}" == "list" ]]; then
   jq -n '[range(1;51) | {number:.,title:("Unrelated issue " + tostring),body:"",url:("https://github.com/fixture-owner/current/issues/" + tostring),labels:[]}]'
 elif [[ "${1:-}" == "issue" && "${2:-}" == "create" ]]; then
