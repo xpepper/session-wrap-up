@@ -56,6 +56,13 @@ Gather the baseline state before proposing routes:
   `gh pr view --json state,isDraft,reviewDecision,mergeStateStatus,url 2>/dev/null` (and check the
   conversation) to determine whether the branch has an **approved, ready-to-merge, or merged PR**.
   Open draft or WIP PRs do not block small in-scope edits.
+- **Working-tree baseline**: before making changes, and even when `gh` is unavailable, capture
+  fresh snapshots of `HEAD` and the full staged and unstaged tracked diffs in private session
+  scratch or a private temporary directory outside the worktree. Do not reuse earlier snapshots. Use
+  `git diff --cached --binary --full-index --no-ext-diff --no-textconv` and
+  `git diff --binary --full-index --no-ext-diff --no-textconv`. Compare these snapshots later
+  without exposing their contents, which may contain user data, and delete them when the wrap-up
+  ends.
 - **Existing instructions and docs**: read whichever exist in the repo (`AGENTS.md`, `CLAUDE.md`,
   `.github/copilot-instructions.md`, `.github/copilot-instructions-*.md`, `.github/agents/*.md`,
   `.cursorrules`, `README.md`, and any file mentioned in the session).
@@ -125,8 +132,10 @@ next run), rather than abstract severity. Assign every candidate one destination
 - **`TODO-retrospective.md`**: apply additions, recurrence bumps, promotions, and pruning per
   `Local Scratch Rules` below.
 
-Completion check: approved, ready-to-merge, or merged PR branches have zero modified tracked files,
-and `TODO-retrospective.md` is excluded via `.git/info/exclude` rather than `.gitignore`.
+Completion check: on an approved, ready-to-merge, or merged PR branch, compare `HEAD` and both
+tracked diffs to the baseline. The check passes only if all three match. If any differs, report
+the failed check and leave the changes untouched, even if someone else made them.
+`TODO-retrospective.md` is excluded via `.git/info/exclude` rather than `.gitignore`.
 
 ## Step 7: Report And Draft The Next-Session Prompt
 

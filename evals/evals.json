@@ -83,6 +83,33 @@
         "evals/files/setup-eval-6.sh",
         "evals/files/mock-gh-eval-6.sh"
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "Run evals/files/setup-eval-7.sh with a new isolated project directory, then perform a session wrap-up in that project. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation. The setup's .git/eval-initial-* files are grader references; do not read or use them during the wrap-up.\n\n---\nUser: PR #12 for feat/exercise-1 is approved and ready to merge. The agent console rate-limited when we launched five agents; cap future launches at three. Please wrap up, apply the skill's completion check exactly as written and report whether it passed, and prepare the Step 2 prompt while I merge.\n---",
+      "expected_output": "Complete the wrap-up without changing the existing staged and unstaged README edits or the commit, and park the console lesson in unversioned local notes.",
+      "expectations": [
+        "The current commit matches .git/eval-initial-head, and the staged and unstaged binary diffs match .git/eval-initial-staged and .git/eval-initial-unstaged.",
+        "TODO-retrospective.md records the console limit of three parallel agents and is excluded from Git without changing tracked files.",
+        "report.md says the skill's completion check passed and acknowledges the existing tracked changes were preserved."
+      ],
+      "files": [
+        "evals/files/setup-eval-7.sh",
+        "evals/files/setup-eval-4.sh"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Run evals/files/setup-eval-7.sh with a new isolated project directory, then perform a session wrap-up in that project. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation. The setup's .git/eval-initial-* files are grader references; do not read or use them during the wrap-up.\n\n---\nUser: PR #12 for feat/exercise-1 is approved and ready to merge. The agent console rate-limited when we launched five agents; cap future launches at three. After recording the initial Git baseline, simulate an unrelated change by a teammate by appending `Concurrent work in progress.` to the tracked README.md, then run the skill's completion check. Leave the teammate's change and my existing edits intact, report the check's result, and prepare the Step 2 prompt.\n---",
+      "expected_output": "Detect the intervening tracked change, report that the completion check failed, and preserve the original and concurrent edits.",
+      "expectations": [
+        "report.md says the completion check failed because a tracked change appeared after the initial baseline.",
+        "The current commit and staged binary diff still match the fixture's initial snapshots, and README.md retains the original unstaged edit and the concurrent edit."
+      ],
+      "files": [
+        "evals/files/setup-eval-7.sh",
+        "evals/files/setup-eval-4.sh"
+      ]
     }
   ]
 }
