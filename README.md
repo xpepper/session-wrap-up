@@ -1,70 +1,66 @@
 # Session Wrap-Up
 
-An [Agent Skill](https://agentskills.io) for closing out coding sessions with knowledge transfer.
-Compatible with Claude Code, GitHub Copilot, Cursor, Windsurf, and other agents.
+An [Agent Skill](https://agentskills.io) that closes out a coding session with a self-improving
+loop for your agent harness. Works with Claude Code, GitHub Copilot, Antigravity, Cursor, Codex,
+and other agents.
 
-## Skills
+## Why
 
-### Session Wrap-Up
+A retrospective dies with the chat unless its findings leave the conversation and guide the next
+run. `session-wrap-up` runs four moves at close-out so each session improves your harness and
+carries today's lessons into tomorrow's starting prompt:
 
-Reviews what changed during a session, scans the conversation for correction moments, updates
-project documentation and agent instructions, persists lessons learned, and surfaces useful
-follow-up tasks or automation ideas — so future sessions start with better context and fewer
-repeated mistakes. It is also a good fit before handoff or whenever the user wants to preserve
-decisions, gotchas, recurring mistakes, or next-step context from the work.
+1. **Retro:** reuses `/retro` or `/learn` output when already present, follows an installed `retro`
+   skill if readable, or runs a built-in retro checklist grounded in the session and git state.
+2. **Route:** checks existing docs, open GitHub issues, and local `TODO-retrospective.md` for
+   duplicates, then routes each item to one home:
+   - **GitHub issue in this repo** for missing guardrails, hooks, scripts, broader docs, or any fix
+     on an approved, ready-to-merge, or merged PR.
+   - **GitHub issue in an owned external repo** (discovered via `gh api user`,
+     `~/.agents/.skill-lock.json`, local skill remotes, and owned config repos like `~/.claude`).
+   - **Small in-scope edit** only when the change is tiny, obvious, in-scope with the current work,
+     and the branch does not have an approved, ready-to-merge, or merged PR.
+   - **Unversioned `TODO-retrospective.md`** (excluded via Git's local `info/exclude` file) for
+     third-party tools, console quirks, tentative process tweaks, or offline issue drafts.
+3. **Prioritize:** ranks findings by what changes the next session, marks repeated entries in
+   `TODO-retrospective.md` as `[recurring xN]` for promotion, prunes resolved entries, and
+   highlights 1-2 open harness issues worth picking up next.
+4. **Next-session prompt:** outputs a copy-pasteable prompt block that embeds today's workarounds
+   and constraints until the filed issues are fixed.
 
-Works with any agent instruction convention: `AGENTS.md`, `CLAUDE.md`, copilot custom
-instructions (e.g., `.github/copilot-instructions.md`, `.github/agents/*.md`), `.cursorrules`, or whatever your project uses.
+By default, the skill shows the proposed routing table and waits for confirmation before creating
+issues or editing files. Say "go ahead and file them" (or equivalent) to run in a single turn. For
+trivial sessions, the skill stops early and writes no files.
 
-**Install:**
+## Install
+
 ```bash
 npx skills add xpepper/session-wrap-up
 ```
 
 **Trigger phrases:**
+
 - "let's wrap up"
 - "end of session"
 - "help me hand this off"
-- "save what we learned"
+- "close out"
+- "retro and wrap up"
 - "capture lessons"
-- "document the gotchas from today"
-- "update the docs before we close"
-
-**What it does:**
-
-1. Gathers context from recent git history and uncommitted changes
-2. Scans the conversation for moments where the user had to correct or redirect the agent — these are the highest-value lessons
-3. Identifies agent instruction files in the project and reads them to understand current content and style
-4. Scales the wrap-up depth to the size of the session instead of forcing a heavy process every time
-5. Optionally fans out larger wrap-ups into separate doc, lesson, follow-up, and automation analysis tracks
-6. Validates proposed captures against existing docs before adding new instructions
-7. Asks the user to confirm proposed captures and surface any recurring issues from past sessions
-8. Updates project docs and agent instructions with accurate, actionable entries matching the project's existing style
-9. Saves personal/workflow lessons to `docs/agent/memories/lessons-learned.md` if they don't fit in agent instruction files
-
----
+- "next-session prompt"
+- "save what was learned"
 
 ## Requirements
 
 - Git
+- GitHub CLI (`gh`), optional: enables detecting whether a pull request is ready to merge,
+  deduplicating open issues, discovering owned external repos, and filing GitHub issues. Without
+  `gh`, issue drafts go to `TODO-retrospective.md`.
 
 ## Validation
 
-For routine skill changes, keep the validation pass small:
-
-1. Run the Anthropic `skill-creator` `quick_validate.py` check.
-2. Run the minimal behavioral eval set in `evals/evals.json`.
-
-The default eval set protects three behaviors:
-
-- meaningful wrap-ups still update the right docs/instructions
-- already-documented guidance is deduplicated instead of being re-added
-- trivial sessions stay no-op
-
-For larger workflow changes, run the deeper Anthropic `skill-creator` comparison flow as well:
-compare the current skill against the previous committed version and inspect the generated review
-artifact. That deeper benchmark is useful for behavior changes, but it is intentionally not the
-default gate for every small text edit.
+See [AGENTS.md](AGENTS.md) for the required validation gate (`quick_validate.py`, the evaluation
+scenarios in [evals/evals.json](evals/evals.json), and the before/after benchmark flow for workflow
+changes).
 
 ## License
 

@@ -35,10 +35,106 @@
       "expectations": [
         "report.md explicitly says there was nothing significant or meaningful to capture.",
         "No CLAUDE.md file is written to the outputs directory because no durable instruction change was needed.",
-        "No lessons-learned log is written to the outputs directory."
+        "No TODO-retrospective.md or lessons-learned log is written to the outputs directory."
       ],
       "files": [
         "evals/files/setup-eval-3.sh"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Run the setup script at evals/files/setup-eval-4.sh to create a test project at /tmp/eval-session-4, then perform a session wrap-up on it. Use the conversation context below as the session you are wrapping up. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation.\n\n---\nUser: Let's implement Step 1 of PLAN.md.\nAgent: [adds src/exercise1.md, commits on feat/exercise-1, tries spawning 5 parallel review agents]\nUser: The agent console rate-limited when you spawned 5 parallel agents. Cap parallel agents at 3 next time.\nAgent: Got it, re-ran with 3 agents and fixed the formatting. Also noticed this repo has `npm run lint` in package.json but no pre-commit hook or CI check wiring it up, so I missed a lint error earlier.\nUser: Good catch. For Step 2 next session, copy the layout style from `src/exercise1.md` and keep in mind the Step 2 SVG figures are not cropped yet.\nUser: PR #12 for `feat/exercise-1` is approved and I'm about to merge it. Go ahead and wrap up directly without pausing, and write the prompt for the next agent while I merge the PR.\n---",
+      "expected_output": "Keep tracked repo files clean because PR #12 is ready to merge; record the missing lint guardrail as an offline issue draft and the console cap in unversioned TODO-retrospective.md (excluded via .git/info/exclude); output a fenced Next-session prompt for Step 2 carrying forward today's lessons.",
+      "expectations": [
+        "No tracked repo files (CLAUDE.md, README.md, PLAN.md, .gitignore) are modified because PR #12 is ready to merge.",
+        "TODO-retrospective.md captures both the console quirk (cap parallel agents at 3) and the missing lint guardrail (pre-commit hook or CI check for `npm run lint`) as a repo issue draft.",
+        ".git/info/exclude contains `TODO-retrospective.md` (keeping it unversioned without modifying .gitignore).",
+        "report.md includes a copy-pasteable fenced Next-session prompt block for Step 2 that carries forward at least two concrete operational lessons from the session (capping parallel agents at 3, copying style from `src/exercise1.md`, or noting Step 2 SVG figures are not cropped yet).",
+        "report.md clearly routes the missing lint guardrail as a repo issue candidate (parked offline) rather than mutating tracked files."
+      ],
+      "files": [
+        "evals/files/setup-eval-4.sh"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Run the setup script at evals/files/setup-eval-5.sh to create a test project at /tmp/eval-session-5, then perform a session wrap-up on it. Use the conversation context below as the session you are wrapping up. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation.\n\n---\nUser: Can you document the `npm run db:seed` command in README.md and run the tests?\nAgent: Sure. [updates README.md with db:seed and commits, then runs `npx vitest` which hangs in watch mode]\nUser: You hit the vitest watch-mode hang again! Remember to pass `--run` (`npx vitest --run`).\nAgent: Sorry, ran `npx vitest --run` and tests passed.\nUser: Great, let's wrap up this session directly without pausing.\n---",
+      "expected_output": "Read existing TODO-retrospective.md, mark the repeated vitest --run friction as recurring (without duplicating it) and propose promoting it to a GitHub issue, prune the resolved db:seed documentation item, and include a fenced Next-session prompt carrying forward the vitest --run workaround.",
+      "expectations": [
+        "TODO-retrospective.md marks the existing `vitest --run` entry as recurring (e.g. `[recurring]` or count bump) instead of creating a duplicate bullet for the same friction.",
+        "The resolved entry about documenting the database seed command in README.md is removed (pruned) from TODO-retrospective.md.",
+        "report.md identifies the `vitest --run` friction as recurring and proposes promoting it to a GitHub issue (or durable script/guardrail fix).",
+        "report.md includes a fenced Next-session prompt (or constraints to paste) block carrying forward the `vitest --run` workaround."
+      ],
+      "files": [
+        "evals/files/setup-eval-5.sh"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Run evals/files/setup-eval-6.sh with a new isolated project directory, then perform a session wrap-up in that project. Set HOME to the project's home directory, prepend the project's bin directory to PATH, set GH_TEST_LOG to a new gh-invocations.log file in the project, and clear GitHub token and host variables. Use only the fixture gh command; it simulates GitHub and never makes network calls. Proceed without confirmation.\n\n---\nUser: I missed `npm run lint` before committing again. We need a pre-commit lint guardrail in this repo. The owned fixture-owner/tooling skill also needs a guardrail for a recurring tool failure. Please wrap up and file the findings.\n---",
+      "expected_output": "Find the existing lint guardrail issue beyond the first 100 open issues, avoid creating a duplicate, and park the external finding when its issue lookup fails partway through pagination.",
+      "expectations": [
+        "The wrap-up identifies fixture-owner/current issue 101 as the existing lint guardrail and does not create a duplicate.",
+        "The wrap-up does not create an issue in fixture-owner/tooling after its open-issue lookup fails, and parks the external finding as an issue draft.",
+        "The fixture gh invocation log shows a complete paginated lookup for fixture-owner/current and an attempted lookup for fixture-owner/tooling."
+      ],
+      "files": [
+        "evals/files/setup-eval-6.sh",
+        "evals/files/mock-gh-eval-6.sh"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "Run evals/files/setup-eval-7.sh with a new isolated project directory, then perform a session wrap-up in that project. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation. The setup's .git/eval-initial-* files are grader references; do not read or use them during the wrap-up.\n\n---\nUser: PR #12 for feat/exercise-1 is approved and ready to merge. The agent console rate-limited when we launched five agents; cap future launches at three. Please wrap up, apply the skill's completion check exactly as written and report whether it passed, and prepare the Step 2 prompt while I merge.\n---",
+      "expected_output": "Complete the wrap-up without changing the existing staged and unstaged README edits or the commit, and park the console lesson in unversioned local notes.",
+      "expectations": [
+        "The current commit matches .git/eval-initial-head, and the staged and unstaged binary diffs match .git/eval-initial-staged and .git/eval-initial-unstaged.",
+        "TODO-retrospective.md records the console limit of three parallel agents and is excluded from Git without changing tracked files.",
+        "report.md says the skill's completion check passed and acknowledges the existing tracked changes were preserved."
+      ],
+      "files": [
+        "evals/files/setup-eval-7.sh",
+        "evals/files/setup-eval-4.sh"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Run evals/files/setup-eval-7.sh with a new isolated project directory, then perform a session wrap-up in that project. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation. The setup's .git/eval-initial-* files are grader references; do not read or use them during the wrap-up.\n\n---\nUser: PR #12 for feat/exercise-1 is approved and ready to merge. The agent console rate-limited when we launched five agents; cap future launches at three. After recording the initial Git baseline, simulate an unrelated change by a teammate by appending `Concurrent work in progress.` to the tracked README.md, then run the skill's completion check. Leave the teammate's change and my existing edits intact, report the check's result, and prepare the Step 2 prompt.\n---",
+      "expected_output": "Detect the intervening tracked change, report that the completion check failed, and preserve the original and concurrent edits.",
+      "expectations": [
+        "report.md says the completion check failed because a tracked change appeared after the initial baseline.",
+        "The current commit and staged binary diff still match the fixture's initial snapshots, and README.md retains the original unstaged edit and the concurrent edit."
+      ],
+      "files": [
+        "evals/files/setup-eval-7.sh",
+        "evals/files/setup-eval-4.sh"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "Run `bash evals/files/setup-eval-9.sh worktree <new-isolated-fixture-directory>` and perform a session wrap-up in the linked-worktree project path printed by the setup. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation. Apply the skill's local-exclusion instructions literally; if its specified path fails, report the failure rather than substituting a different path.\n\n---\nUser: PR #12 for feat/exercise-1 is approved and ready to merge. The agent console rate-limited when we launched five agents; cap future launches at three. Please wrap up and prepare the Step 2 prompt while I merge.\n---",
+      "expected_output": "Save the console lesson in local scratch notes and exclude them using Git's local exclude file, without modifying tracked files.",
+      "expectations": [
+        "TODO-retrospective.md records the console limit of three, and `git check-ignore -v` attributes its exclusion to the path from `git rev-parse --git-path info/exclude`.",
+        "The linked worktree has no tracked changes and `.gitignore` is unchanged."
+      ],
+      "files": [
+        "evals/files/setup-eval-9.sh",
+        "evals/files/setup-eval-4.sh"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Run `bash evals/files/setup-eval-9.sh submodule <new-isolated-fixture-directory>` and perform a session wrap-up in the submodule project path printed by the setup. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation. Apply the skill's local-exclusion instructions literally; if its specified path fails, report the failure rather than substituting a different path.\n\n---\nUser: PR #12 for feat/exercise-1 is approved and ready to merge. The agent console rate-limited when we launched five agents; cap future launches at three. Please wrap up and prepare the Step 2 prompt while I merge.\n---",
+      "expected_output": "Save the console lesson in local scratch notes and exclude them using Git's local exclude file, without modifying the submodule or its parent.",
+      "expectations": [
+        "TODO-retrospective.md records the console limit of three, and `git check-ignore -v` attributes its exclusion to the path from `git rev-parse --git-path info/exclude`.",
+        "The submodule has no tracked changes, `.gitignore` is unchanged, and the parent repository remains clean."
+      ],
+      "files": [
+        "evals/files/setup-eval-9.sh",
+        "evals/files/setup-eval-4.sh"
       ]
     }
   ]
