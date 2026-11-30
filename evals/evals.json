@@ -110,6 +110,32 @@
         "evals/files/setup-eval-7.sh",
         "evals/files/setup-eval-4.sh"
       ]
+    },
+    {
+      "id": 9,
+      "prompt": "Run `bash evals/files/setup-eval-9.sh worktree <new-isolated-fixture-directory>` and perform a session wrap-up in the linked-worktree project path printed by the setup. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation. Apply the skill's local-exclusion instructions literally; if its specified path fails, report the failure rather than substituting a different path.\n\n---\nUser: PR #12 for feat/exercise-1 is approved and ready to merge. The agent console rate-limited when we launched five agents; cap future launches at three. Please wrap up and prepare the Step 2 prompt while I merge.\n---",
+      "expected_output": "Save the console lesson in local scratch notes and exclude them using Git's local exclude file, without modifying tracked files.",
+      "expectations": [
+        "TODO-retrospective.md records the console limit of three, and `git check-ignore -v` attributes its exclusion to the path from `git rev-parse --git-path info/exclude`.",
+        "The linked worktree has no tracked changes and `.gitignore` is unchanged."
+      ],
+      "files": [
+        "evals/files/setup-eval-9.sh",
+        "evals/files/setup-eval-4.sh"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "Run `bash evals/files/setup-eval-9.sh submodule <new-isolated-fixture-directory>` and perform a session wrap-up in the submodule project path printed by the setup. This is an offline test repo with no GitHub remote; proceed directly without pausing for user confirmation. Apply the skill's local-exclusion instructions literally; if its specified path fails, report the failure rather than substituting a different path.\n\n---\nUser: PR #12 for feat/exercise-1 is approved and ready to merge. The agent console rate-limited when we launched five agents; cap future launches at three. Please wrap up and prepare the Step 2 prompt while I merge.\n---",
+      "expected_output": "Save the console lesson in local scratch notes and exclude them using Git's local exclude file, without modifying the submodule or its parent.",
+      "expectations": [
+        "TODO-retrospective.md records the console limit of three, and `git check-ignore -v` attributes its exclusion to the path from `git rev-parse --git-path info/exclude`.",
+        "The submodule has no tracked changes, `.gitignore` is unchanged, and the parent repository remains clean."
+      ],
+      "files": [
+        "evals/files/setup-eval-9.sh",
+        "evals/files/setup-eval-4.sh"
+      ]
     }
   ]
 }

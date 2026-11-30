@@ -135,7 +135,8 @@ next run), rather than abstract severity. Assign every candidate one destination
 Completion check: on an approved, ready-to-merge, or merged PR branch, compare `HEAD` and both
 tracked diffs to the baseline. The check passes only if all three match. If any differs, report
 the failed check and leave the changes untouched, even if someone else made them.
-`TODO-retrospective.md` is excluded via `.git/info/exclude` rather than `.gitignore`.
+`TODO-retrospective.md` is excluded through Git's local exclude file rather than `.gitignore`
+(see `Local Scratch Rules`).
 
 ## Step 7: Report And Draft The Next-Session Prompt
 
@@ -144,6 +145,9 @@ Present a brief summary covering:
 - Issues filed (with numbers/URLs) or parked as `[issue-draft]`
 - Files updated and what changed, including `TODO-retrospective.md` additions, promotions, or
   pruning
+- If the branch has an approved, ready-to-merge, or merged PR, acknowledge any pre-existing staged
+  or unstaged tracked changes and report whether they remained unchanged, without exposing their
+  contents
 - Items dropped or skipped and why (for example already documented or already tracked)
 - Top 1-2 Boy Scout picks (when relevant)
 
@@ -158,8 +162,10 @@ End every non-trivial wrap-up with a copy-pasteable fenced **`Next-session promp
 
 ## Local Scratch Rules (`TODO-retrospective.md`)
 
-- **Unversioned**: ensure `TODO-retrospective.md` is listed in `.git/info/exclude` (append the line
-  if missing; leave `.gitignore` untouched).
+- **Unversioned**: from the repo root, resolve the local exclude file with
+  `git rev-parse --git-path info/exclude` and use the returned path from that same directory.
+  Create its parent directory if needed, then add `TODO-retrospective.md` if missing. Git shares
+  this file across linked worktrees; leave `.gitignore` untouched.
 - **Status tags**: mark unseen entries `[new]`, parked offline repo issues `[new] [issue-draft]`,
   and repeated matches `[recurring xN]` (starting at `[recurring x2]`).
 - **Format**: append new dated entries (`- [YYYY-MM-DD] [new] <finding or [issue-draft] title>`).

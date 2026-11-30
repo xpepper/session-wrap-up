@@ -20,8 +20,8 @@ carries today's lessons into tomorrow's starting prompt:
      `~/.agents/.skill-lock.json`, local skill remotes, and owned config repos like `~/.claude`).
    - **Small in-scope edit** only when the change is tiny, obvious, in-scope with the current work,
      and the branch does not have an approved, ready-to-merge, or merged PR.
-   - **Unversioned `TODO-retrospective.md`** (excluded via `.git/info/exclude`) for third-party
-     tools, console quirks, tentative process tweaks, or offline issue drafts.
+   - **Unversioned `TODO-retrospective.md`** (excluded via Git's local `info/exclude` file) for
+     third-party tools, console quirks, tentative process tweaks, or offline issue drafts.
 3. **Prioritize:** ranks findings by what changes the next session, marks repeated entries in
    `TODO-retrospective.md` as `[recurring xN]` for promotion, prunes resolved entries, and
    highlights 1-2 open harness issues worth picking up next.
