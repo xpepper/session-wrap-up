@@ -128,6 +128,21 @@ next run), rather than abstract severity. Assign every candidate one destination
   Record each issue number and URL. When `gh` is unavailable, the target repo has no GitHub
   remote, or its issue lookup failed, park the issue draft in `TODO-retrospective.md` tagged
   `[issue-draft]`.
+- **Anonymise before publishing**: when text refers to a private or internal repository and is
+  going to a different repository, anonymise it first. This covers new issues, comments, and parked
+  `[issue-draft]` entries when they are filed. Check each source with
+  `gh repo view <owner>/<repo> --json visibility --jq .visibility`; anything but `PUBLIC`, including
+  a check that fails, counts as private.
+  - **Replace** organisation and repository names, PR and issue references, commit SHAs, branch
+    names, file paths, code identifiers, domain terms, tracker ticket IDs, and internal tool names
+    with generic descriptions that keep the technical point ("a private work PR", "the upstream
+    publisher").
+  - **Omit** screenshots, logs, and code excerpts from the private repository.
+  - **Links** to a private PR or issue may stay if the link text is neutral, although the URL still
+    shows the owner and repository names.
+  - **Check** the final title and body before every publish, fast path included: search them,
+    ignoring case, for each private name, identifier, and SHA (full and short) seen in the session.
+    Publish once every remaining match sits inside an allowed link URL.
 - **Small in-scope edits**: apply concise edits to the confirmed doc or instruction files.
 - **`TODO-retrospective.md`**: apply additions, recurrence bumps, promotions, and pruning per
   `Local Scratch Rules` below.

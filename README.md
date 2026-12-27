@@ -28,6 +28,9 @@ carries today's lessons into tomorrow's starting prompt:
 4. **Next-session prompt:** outputs a copy-pasteable prompt block that embeds today's workarounds
    and constraints until the filed issues are fixed.
 
+Before anything is filed from a private or internal repository into a different repository, the
+skill anonymises the title and body and checks them for private names, identifiers and commit SHAs.
+
 By default, the skill shows the proposed routing table and waits for confirmation before creating
 issues or editing files. Say "go ahead and file them" (or equivalent) to run in a single turn. For
 trivial sessions, the skill stops early and writes no files.
